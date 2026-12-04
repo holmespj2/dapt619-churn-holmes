@@ -174,15 +174,51 @@ FAILED tests/test_raw_data.py::test_total_charges_complete - AssertionError: ...
 
 ### Churn rate by contract type
 
-### My question:
+| Contract type | Customers | Churned | Churn rate |
+|---|---:|---:|---:|
+| Month-to-month | 1,638 | 719 | 43.89% |
+| One year | 742 | 110 | 14.82% |
+| Two year | 620 | 43 | 6.94% |
+
+Month-to-month customers had the highest churn rate at 43.89%, compared with 14.82% for one-year contracts and 6.94% for two-year contracts. Month-to-month customers were approximately 6.3 times as likely to churn as customers with two-year contracts. The retention team could prioritize outreach to month-to-month customers and evaluate incentives for longer-term contracts.
+
+### My question: How does customer tenure relate to churn?
+
+| Customer tenure | Customers | Churned | Churn rate |
+|---|---:|---:|---:|
+| 0-12 months | 547 | 279 | 51.01% |
+| 13-24 months | 507 | 140 | 27.61% |
+| 25-48 months | 973 | 249 | 25.59% |
+| 49+ months | 973 | 204 | 20.97% |
+
+Customers within their first 12 months had the highest churn rate at 51.01%, while customers with at least 49 months of tenure had the lowest rate at 20.97%. These findings suggest that early customer engagement, onboarding support, and proactive retention efforts may be valuable during the first year.
+
+These results demonstrate associations rather than causal relationships.
 
 ### Lazy query plan
 
-```
-paste .explain() output here
+```text
+SORT BY [descending: [true]] [col("churn_rate_pct")]
+  AGGREGATE[maintain_order: false]
+    [len().alias("customers"), col("churn").sum().alias("churned"), ((col("churn").mean() * 100.0)).round().alias("churn_rate_pct")] BY [col("contract_type")]
+    FROM
+     WITH_COLUMNS:
+     [col("contract_type").replace([["month-to-month"], ["Month-to-month"]])]
+      simple π 2/2 ["contract_type", "churn"]
+        UNIQUE[maintain_order: false, keep_strategy: First] BY Some(["customer_id"])
+          simple π 3/3 ["contract_type", "churn", ... 1 other column]
+            Csv SCAN [data/raw/churn_raw.csv]
+            PROJECT 3/15 COLUMNS
+            ESTIMATED ROWS: 2482
 ```
 
-What Polars optimized:
+### What Polars optimized
+
+Polars applied projection pushdown, reading only three of the fifteen available columns: customer_id, contract_type, and churn. This reduces unnecessary data loading and processing. After duplicate customer IDs were removed, only contract_type and churn were needed for the remaining operations.
+
+The lazy query standardized contract labels, grouped customers by contract type, calculated churn rates, and sorted the results in descending order. Execution was deferred until collect() was called.
+
+The lazy query produced the same customer counts and churn rates as the eager analysis, confirming consistency between the two approaches.
 
 ## 3. Model comparison
 
