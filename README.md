@@ -5,8 +5,8 @@ DAPT 619 · Fall 2026 homework. Instructions: `class-material/HW_instructions.md
 ## How to run
 
 ```bash
-git clone <your repo url>
-cd <repo>
+git clone https://github.com/holmespj2/dapt619-churn-holmes.git
+cd dapt619-churn-holmes
 conda create -n churn python=3.12
 conda activate churn
 pip install -r requirements.txt
