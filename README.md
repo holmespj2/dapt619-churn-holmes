@@ -18,14 +18,156 @@ Expected: the tests in `tests/test_raw_data.py` that check for the problems belo
 
 ## 1. Data issues
 
+The raw dataset contains 3,020 records and 15 columns, representing 3,000 unique customers.
+
 | # | Problem | Rows affected | How you found it | What you did about it, and why |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | Duplicate customer IDs | 40 (20 redundant records) | Used is_duplicated() and compared total and unique records | Removed 20 exact duplicate records to prevent double-counting customers. |
+| 2 | Implausible ages | 35 | Tested whether ages were between 18 and 100 | Replaced invalid ages with the median valid age to retain customers and reduce the influence of extreme values. |
+| 3 | Negative monthly charges | 4 | Tested for monthly charges below zero | Replaced negative charges with the median nonnegative monthly charge. |
+| 4 | Inconsistent contract labels | 40 | Examined unique values and tested approved categories | Standardized month-to-month to Month-to-month to ensure consistent grouping. |
+| 5 | Inconsistent payment labels | 31 | Examined unique values and tested approved categories | Removed extra whitespace to prevent duplicate categories. |
+| 6 | Missing total charges | 42 | Used null_count() | Estimated missing total charges using monthly charges multiplied by tenure in months. |
+
+### Cleaning results
+
+- Raw dataset: 3,020 rows and 15 columns.
+- Cleaned dataset: 3,000 rows and 15 columns.
+- Duplicate customer IDs remaining: 0.
+- Missing total charges remaining: 0.
+- Minimum customer age after cleaning: 18.
+- Minimum monthly charge after cleaning: $18.50.
+- Contract and payment labels were successfully standardized.
+
+### Assumptions and limitations
+
+The age range of 18 to 100 assumes adult customer accounts. Median imputation preserves customer records but does not recover their actual values. Estimated total charges assume relatively consistent monthly billing throughout customer tenure.
+
+The original raw dataset was preserved without modification.
+
+### Testing results
+
+Ten raw-data test cases and seven cleaning tests were executed. Six raw-data tests failed as expected, identifying the documented data quality issues. Four raw-data tests and all seven cleaning tests passed.
 
 Final `pytest -v` output:
 
 ```
-paste here
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\holme\DAPT619\dapt619-churn-holmes\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\holme\DAPT619\dapt619-churn-holmes
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 17 items
+
+tests/test_cleaning.py::test_duplicates_removed PASSED                   [  5%]
+tests/test_cleaning.py::test_age_corrected PASSED                        [ 11%]
+tests/test_cleaning.py::test_monthly_charges_corrected PASSED            [ 17%]
+tests/test_cleaning.py::test_contract_labels_corrected PASSED            [ 23%]
+tests/test_cleaning.py::test_payment_labels_corrected PASSED             [ 29%]
+tests/test_cleaning.py::test_total_charges_filled PASSED                 [ 35%]
+tests/test_cleaning.py::test_input_unchanged PASSED                      [ 41%]
+tests/test_raw_data.py::test_churn_is_binary PASSED                      [ 47%]
+tests/test_raw_data.py::test_customer_id_unique FAILED                   [ 52%]
+tests/test_raw_data.py::test_age_plausible FAILED                        [ 58%]
+tests/test_raw_data.py::test_monthly_charges_nonnegative FAILED          [ 64%]
+tests/test_raw_data.py::test_category_labels[contract_type-allowed0] FAILED [ 70%]
+tests/test_raw_data.py::test_category_labels[payment_method-allowed1] FAILED [ 76%]
+tests/test_raw_data.py::test_category_labels[gender-allowed2] PASSED     [ 82%]
+tests/test_raw_data.py::test_category_labels[paperless_billing-allowed3] PASSED [ 88%]
+tests/test_raw_data.py::test_total_charges_complete FAILED               [ 94%]
+tests/test_raw_data.py::test_tenure_nonnegative PASSED                   [100%]
+
+================================== FAILURES ===================================
+___________________________ test_customer_id_unique ___________________________
+
+raw = shape: (3_020, 15)\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500...er       \u2506 1     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+
+    def test_customer_id_unique(raw):
+        n = raw["customer_id"].is_duplicated().sum()
+>       assert n == 0, f"{n} rows share a customer_id"
+E       AssertionError: 40 rows share a customer_id
+E       assert 40 == 0
+
+tests\test_raw_data.py:18: AssertionError
+_____________________________ test_age_plausible ______________________________
+
+raw = shape: (3_020, 15)\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500...er       \u2506 1     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+
+    def test_age_plausible(raw):
+        n = (~raw["age"].is_between(18, 100)).sum()
+>       assert n == 0, f"{n} rows contain invalid ages"
+E       AssertionError: 35 rows contain invalid ages
+E       assert 35 == 0
+
+tests\test_raw_data.py:23: AssertionError
+______________________ test_monthly_charges_nonnegative _______________________
+
+raw = shape: (3_020, 15)\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500...er       \u2506 1     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+
+    def test_monthly_charges_nonnegative(raw):
+        n = (raw["monthly_charges"] < 0).sum()
+>       assert n == 0, f"{n} rows contain negative monthly charges"
+E       AssertionError: 4 rows contain negative monthly charges
+E       assert 4 == 0
+
+tests\test_raw_data.py:28: AssertionError
+________________ test_category_labels[contract_type-allowed0] _________________
+
+raw = shape: (3_020, 15)\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500...er       \u2506 1     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+column = 'contract_type', allowed = ['Month-to-month', 'One year', 'Two year']
+
+    @pytest.mark.parametrize("column,allowed", [
+        ("contract_type", ["Month-to-month", "One year", "Two year"]),
+        ("payment_method", ["Bank transfer", "Credit card", "Electronic check", "Mailed check"]),
+        ("gender", ["Male", "Female"]),
+        ("paperless_billing", ["Yes", "No"]),
+    ])
+    def test_category_labels(raw, column, allowed):
+        n = (~raw[column].is_in(allowed)).sum()
+>       assert n == 0, f"{n} rows contain invalid {column} labels"
+E       AssertionError: 40 rows contain invalid contract_type labels
+E       assert 40 == 0
+
+tests\test_raw_data.py:39: AssertionError
+________________ test_category_labels[payment_method-allowed1] ________________
+
+raw = shape: (3_020, 15)\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500...er       \u2506 1     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+column = 'payment_method'
+allowed = ['Bank transfer', 'Credit card', 'Electronic check', 'Mailed check']
+
+    @pytest.mark.parametrize("column,allowed", [
+        ("contract_type", ["Month-to-month", "One year", "Two year"]),
+        ("payment_method", ["Bank transfer", "Credit card", "Electronic check", "Mailed check"]),
+        ("gender", ["Male", "Female"]),
+        ("paperless_billing", ["Yes", "No"]),
+    ])
+    def test_category_labels(raw, column, allowed):
+        n = (~raw[column].is_in(allowed)).sum()
+>       assert n == 0, f"{n} rows contain invalid {column} labels"
+E       AssertionError: 31 rows contain invalid payment_method labels
+E       assert 31 == 0
+
+tests\test_raw_data.py:39: AssertionError
+_________________________ test_total_charges_complete _________________________
+
+raw = shape: (3_020, 15)\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500...er       \u2506 1     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+
+    def test_total_charges_complete(raw):
+        n = raw["total_charges"].null_count()
+>       assert n == 0, f"{n} rows have missing total charges"
+E       AssertionError: 42 rows have missing total charges
+E       assert 42 == 0
+
+tests\test_raw_data.py:44: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_raw_data.py::test_customer_id_unique - AssertionError: 40 r...
+FAILED tests/test_raw_data.py::test_age_plausible - AssertionError: 35 rows c...
+FAILED tests/test_raw_data.py::test_monthly_charges_nonnegative - AssertionEr...
+FAILED tests/test_raw_data.py::test_category_labels[contract_type-allowed0]
+FAILED tests/test_raw_data.py::test_category_labels[payment_method-allowed1]
+FAILED tests/test_raw_data.py::test_total_charges_complete - AssertionError: ...
+======================== 6 failed, 11 passed in 1.06s =========================
 ```
 
 ## 2. What drives churn?
