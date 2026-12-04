@@ -208,5 +208,16 @@ The selected logistic regression model was fitted on all 3,000 cleaned customer 
 
 ## 4. App
 
-![A prediction](screenshots/prediction.png)
-![The error message for bad input](screenshots/error.png)
+The interactive Gradio application uses the trained logistic regression model to estimate customer churn probability based on customer demographics, account information, and service characteristics.
+
+### Successful prediction
+
+The example customer has a month-to-month contract, six months of tenure, and monthly charges of $85. The model predicted a churn probability of 91%, indicating a high-risk customer who may benefit from proactive retention efforts.
+
+![Successful churn prediction](screenshots/prediction.png)
+
+### Input validation
+
+The application validates monthly charges before generating a prediction. Entering a negative monthly charge of -$50 produces a clear error message and prevents invalid data from being processed.
+
+![Error message for invalid input](screenshots/error.png)
