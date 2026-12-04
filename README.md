@@ -186,13 +186,25 @@ What Polars optimized:
 
 ## 3. Model comparison
 
+All three models were evaluated using three-fold stratified cross-validation with ROC AUC and a random seed of 314. The cleaned dataset contained 3,000 customers and 26 model features.
+
 | Model | CV AUC (mean ± sd) | Time |
 |---|---|---|
-| Logistic regression | | |
-| Gradient boosting | | |
-| TabICL | | |
+| Logistic regression | 0.8316 ± 0.0018 | 0.15 seconds |
+| Gradient boosting | 0.8065 ± 0.0036 | 1.52 seconds |
+| TabICL | 0.8388 ± 0.0063 | 69.44 seconds |
 
-Which model I would deploy, and why:
+### Which model I would deploy, and why
+
+I would deploy logistic regression because it provides a strong balance between predictive performance, computational efficiency, consistency, and interpretability. Although TabICL achieved the highest mean AUC of 0.8388, logistic regression achieved a comparable AUC of 0.8316 with a difference of only 0.0072.
+
+Logistic regression also had the lowest standard deviation across the three folds and completed cross-validation substantially faster than the other models. Its interpretability makes it easier to communicate factors associated with customer churn to the retention team.
+
+Customer ID and cancellation reason were excluded from the model features to avoid using identifiers and prevent target leakage. Only categorical variables were one-hot encoded, while numerical variables retained their numerical representation.
+
+One limitation is that median-based data cleaning was performed before cross-validation. Future improvements should estimate replacement values separately within each training fold to reduce potential data leakage.
+
+The selected logistic regression model was fitted on all 3,000 cleaned customer records and saved with its feature columns in `models/churn_model.joblib`.
 
 ## 4. App
 
